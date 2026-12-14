@@ -38,7 +38,6 @@ fi
 STAGE="$(mktemp -d)"
 ditto "$APP" "$STAGE/$NAME.app"
 ln -s /Applications "$STAGE/Applications"
-cp "build/READ ME FIRST.txt" "$STAGE/READ ME FIRST.txt"
 
 mkdir -p release
 DMG="release/Universal-Servo-Programmer-$VER-arm64.dmg"
