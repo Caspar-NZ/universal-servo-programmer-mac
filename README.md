@@ -61,10 +61,7 @@ Firmware updating is intentionally **not** included.
 ## Install
 1. Download the `.dmg` from [Releases](../../releases) (Apple Silicon).
 2. Drag the app into **Applications**.
-3. The app isn't notarised by Apple, so the first time run this in Terminal:
-   ```
-   xattr -cr "/Applications/Universal Servo Programmer.app" && codesign --force --deep --sign - "/Applications/Universal Servo Programmer.app"
-   ```
+3. Open the app. It is signed and notarised, so no Terminal commands are needed.
 4. Coming from **Axon Servo Programmer** (0.1.x, previously numbered 1.x)? Install this app the same way and delete the old one. Your settings, backups and activity log are copied across the first time you open it. The old app can't update itself to this one because the name changed.
 
 ## Disclaimer
@@ -79,7 +76,14 @@ By using it you accept that **you do so at your own risk**. The author and contr
 If something doesn't work, please [open an issue](../../issues) rather than assuming it will be fixed.
 
 ## Releasing
-Bump `version` in `package.json` (and add `release-notes/vX.Y.Z.md`), then push to `main`. GitHub Actions builds and signs the app on a Mac runner and publishes a pre-release with the DMG attached. The in-app updater picks it up from there.
+Releases are built on a Mac that has the CMR Robotics Developer ID certificate and a `notarytool` keychain profile named `usp-notary`. Bump `version` in `package.json`, add `release-notes/vX.Y.Z.md`, then:
+```bash
+npm ci && npm test && bash scripts/build-mac.sh X.Y.Z
+```
+```bash
+gh release create vX.Y.Z release/Universal-Servo-Programmer-X.Y.Z-arm64.dmg --title X.Y.Z --notes-file release-notes/vX.Y.Z.md
+```
+The in-app updater picks it up from there.
 
 ## Build from source
 ```bash

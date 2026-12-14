@@ -8,15 +8,7 @@ AGFRC USB box) and a servo plugged into it.
    (Coming from "Axon Servo Programmer"? You can delete the old app. Your
    settings, backups and log move across the first time you open this one.)
 
-2. The app isn't notarised by Apple. The first time, open Terminal and
-   paste this one line:
+2. Open the app. Future versions update themselves from inside the app.
 
-   xattr -cr "/Applications/Universal Servo Programmer.app" && codesign --force --deep --sign - "/Applications/Universal Servo Programmer.app"
-
-   (Or open it, then go to System Settings > Privacy & Security and
-   click "Open Anyway".)
-
-3. Open the app. Future versions update themselves from inside the app.
-
-Project page: https://github.com/PetrBytes/universal-servo-programmer-mac
+Project page: https://github.com/Caspar-NZ/universal-servo-programmer-mac
 Unofficial, provided as-is. Not affiliated with Axon or AGFRC.

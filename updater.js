@@ -1,12 +1,12 @@
 'use strict';
 /*
- * Self-updater using GitHub Releases (works for unsigned apps, unlike Squirrel).
+ * Self-updater using GitHub Releases (installs straight from the DMG, unlike Squirrel).
  *
  * check()    -> newest release newer than the running version
  * download() -> DMG into a temp folder, with progress, size-verified
  * install()  -> mount DMG, verify bundle id + version, stage a copy,
- *               ad-hoc sign it, then a helper script swaps it in after
- *               the app quits and relaunches. Falls back to opening the
+ *               check its Developer ID signature, then a helper script swaps
+ *               it in after the app quits and relaunches. Falls back to opening the
  *               DMG in Finder whenever an automatic install isn't safe.
  */
 const path = require('path');
@@ -15,10 +15,13 @@ const fsp = require('fs/promises');
 const os = require('os');
 const { execFile, spawn } = require('child_process');
 
-const OWNER = 'PetrBytes';
+const OWNER = 'Caspar-NZ';
 const REPO = 'universal-servo-programmer-mac';
 const BUNDLE_ID = 'nz.peter.universalservoprogrammer';
 const APP_NAME = 'Universal Servo Programmer.app';
+// Updates must be signed with a Developer ID belonging to this Apple team.
+const TEAM_ID = 'BGAUZM2TJH';
+const SIGNER = `=anchor apple generic and certificate leaf[subject.OU] = "${TEAM_ID}"`;
 
 /* --------------------------------------------------------- pure helpers */
 
@@ -196,7 +199,11 @@ async function stage(dmgFile, expectedVersion) {
   }
   const staged = path.join(stagedDir, APP_NAME);
   await run('/usr/bin/xattr', ['-cr', staged]).catch(() => {});
-  await run('/usr/bin/codesign', ['--force', '--deep', '--sign', '-', staged]).catch(() => {});
+  try {
+    await run('/usr/bin/codesign', ['--verify', '--deep', '--strict', '-R', SIGNER, staged]);
+  } catch {
+    throw new Error('The downloaded app isn’t signed by the expected developer. Update cancelled.');
+  }
   return staged;
 }
 
@@ -208,7 +215,6 @@ BACKUP="$(dirname "$TARGET")/.axon-old-$$.app"
 if ! mv "$TARGET" "$BACKUP"; then open "$TARGET"; exit 1; fi
 if /usr/bin/ditto "$NEW" "$TARGET"; then
   /usr/bin/xattr -cr "$TARGET" 2>/dev/null
-  /usr/bin/codesign --force --deep --sign - "$TARGET" >/dev/null 2>&1
   rm -rf "$BACKUP"
 else
   rm -rf "$TARGET"; mv "$BACKUP" "$TARGET"

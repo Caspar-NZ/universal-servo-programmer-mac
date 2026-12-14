@@ -1,11 +1,7 @@
-# Builds the Mac app on a real macOS runner and publishes a GitHub pre-release
-# whenever the version in package.json changes on main (or when run manually).
 name: Release
 
+# Manual only: it needs the signing certificate and notary login, which the runner doesn't have yet.
 on:
-  push:
-    branches: [main]
-    paths: [package.json, .github/workflows/release.yml]
   workflow_dispatch:
 
 permissions:
